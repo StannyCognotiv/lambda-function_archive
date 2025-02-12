@@ -1,0 +1,31 @@
+# This AWS SAM template has been generated from your function's configuration. If
+# your function has one or more triggers, note that the AWS resources associated
+# with these triggers aren't fully specified in this template and include
+# placeholder values. Open this template in AWS Infrastructure Composer or your
+# favorite IDE and modify it to specify a serverless application with other AWS
+# resources.
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: An AWS Serverless Application Model template describing your function.
+Resources:
+  longanswergrading:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Description: ''
+      MemorySize: 1536
+      Timeout: 75
+      Architectures:
+        - x86_64
+      EphemeralStorage:
+        Size: 512
+      EventInvokeConfig:
+        MaximumEventAgeInSeconds: 21600
+        MaximumRetryAttempts: 2
+      ImageUri: >-
+        243373206522.dkr.ecr.ap-southeast-1.amazonaws.com/long_answer_grading@sha256:4ffd190680340e5ee3e06795909e92ab5bab5ccb066f7a0257ea6af05c060581
+      PackageType: Image
+      RecursiveLoop: Terminate
+      Role: arn:aws:iam::243373206522:role/Full_Lambda_Role
+      SnapStart:
+        ApplyOn: None

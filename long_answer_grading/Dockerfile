@@ -3,7 +3,7 @@ FROM public.ecr.aws/lambda/provided:al2023-x86_64 AS model
 # Install the specified system packages 
 RUN dnf install -y git-lfs awscli
 RUN git lfs install
-RUN git clone https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 /tmp/model/paraphrase-multilingual-MiniLM-L12-v2
+RUN git clone --depth 1 https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 /tmp/model/paraphrase-multilingual-MiniLM-L12-v2
 RUN rm -rf /tmp/model/paraphrase-multilingual-MiniLM-L12-v2/.git
 RUN rm -rf /tmp/model/.git
 RUN cd /tmp && mkdir files

@@ -9,9 +9,8 @@ import ast
 import os 
 import json
 
-
-nltk.download('punkt')
-nltk.download('punkt_tab')
+# nltk.download('punkt') # pre-downloaded through Docker image
+# nltk.download('punkt_tab') # pre-downloaded through Docker image
 
 class SemanticAnswerGrader:
     """

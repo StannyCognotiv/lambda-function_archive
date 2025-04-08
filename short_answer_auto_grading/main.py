@@ -109,39 +109,37 @@ class SemanticAnswerGrader:
         total_score = self.calculate_split_score(similarity_matrix) # score is calculated based on the mean of score for EACH sentence in the REFERENCE ANSWER, not affected by the number of lines in the student's answer.
         return total_score
 
-if __name__ == '__main__':
-    
-    # Setup Log
-    default_log_args = {
+# Setup Log
+default_log_args = {
     "level": logging.DEBUG if os.environ.get("DEBUG", False) else logging.INFO,
     "format": "%(asctime)s [%(levelname)s] %(name)s - %(message)s",
     "datefmt": "%d-%b-%y %H:%M",
     "force": True,
-    }
-    logging.basicConfig(**default_log_args)
-    logger = logging.getLogger()
+}
+logging.basicConfig(**default_log_args)
+logger = logging.getLogger()
+
+def lambda_handler(event, context):
+    logger.info(f'Lambda function ARN: {context.invoked_function_arn}')
+    logger.info(f'Received event: {json.dumps(event)}')
+
+    # get request
+    json_body = json.loads(event['body'])
+    reference_answer = json_body.get("reference_answer")
+    student_answer = json_body.get("student_answer")
+
+    try:
+        grader = SemanticAnswerGrader()
+        score = grader.grade_answer(reference_answer, student_answer)
+
+        logger.info(f'Score: {float(score)}')
+
+        return {
+            'statusCode': 200,
+            'body': json.dumps({
+                'score': float(score)
+            })
+        }
     
-    def lambda_handler(event, context):
-        logger.info(f'Lambda function ARN: {context.invoked_function_arn}')
-        logger.info(f'Received event: {json.dumps(event)}')
-
-        # get request
-        json_body = json.loads(event['body'])
-        reference_answer = json_body.get("reference_answer")
-        student_answer = json_body.get("student_answer")
-
-        try:
-            grader = SemanticAnswerGrader()
-            score = grader.grade_answer(reference_answer, student_answer)
-
-            logger.info(f'Score: {float(score)}')
-
-            return {
-                'statusCode': 200,
-                'body': json.dumps({
-                    'score': float(score)
-                })
-            }
-        
-        except Exception:
-            logger.exception("MAIN FUNCTION FAILED!")
+    except Exception:
+        logger.exception("MAIN FUNCTION FAILED!")

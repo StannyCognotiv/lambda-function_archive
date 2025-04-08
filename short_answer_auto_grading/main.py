@@ -4,6 +4,11 @@ import pandas as pd
 import numpy as np
 from sentence_transformers import SentenceTransformer
 from sklearn.metrics.pairwise import cosine_similarity
+import logging 
+import ast 
+import os 
+import json
+
 
 nltk.download('punkt')
 nltk.download('punkt_tab')
@@ -106,11 +111,38 @@ class SemanticAnswerGrader:
         return total_score
 
 if __name__ == '__main__':
-    reference_answer = "Sự sống ở các cấp độ tổ chức sống khác nhau"
-    student_answer = "Sự sống ở các cấp độ tổ chức sống khác nhau"
+    
+    # Setup Log
+    default_log_args = {
+    "level": logging.DEBUG if os.environ.get("DEBUG", False) else logging.INFO,
+    "format": "%(asctime)s [%(levelname)s] %(name)s - %(message)s",
+    "datefmt": "%d-%b-%y %H:%M",
+    "force": True,
+    }
+    logging.basicConfig(**default_log_args)
+    logger = logging.getLogger()
+    
+    def lambda_handler(event, context):
+        logger.info(f'Lambda function ARN: {context.invoked_function_arn}')
+        logger.info(f'Received event: {json.dumps(event)}')
 
-    grader = SemanticAnswerGrader()
-    similarity = grader.grade_answer(reference_answer, student_answer)
-    print(f"Student's score: {similarity:.4f}")
-    
-    
+        # get request
+        json_body = json.loads(event['body'])
+        reference_answer = json_body.get("reference_answer")
+        student_answer = json_body.get("student_answer")
+
+        try:
+            grader = SemanticAnswerGrader()
+            score = grader.grade_answer(reference_answer, student_answer)
+
+            logger.info(f'Score: {float(score)}')
+
+            return {
+                'statusCode': 200,
+                'body': json.dumps({
+                    'score': float(score)
+                })
+            }
+        
+        except Exception:
+            logger.exception("MAIN FUNCTION FAILED!")

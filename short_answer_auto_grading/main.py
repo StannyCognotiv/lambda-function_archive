@@ -9,9 +9,8 @@ import ast
 import os 
 import json
 
-
-nltk.download('punkt')
-nltk.download('punkt_tab')
+# nltk.download('punkt') # pre-downloaded through Docker image
+# nltk.download('punkt_tab') # pre-downloaded through Docker image
 
 class SemanticAnswerGrader:
     """
@@ -28,7 +27,8 @@ class SemanticAnswerGrader:
             Defaults to 'sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2' used to be 'sentence-transformers/distiluse-base-multilingual-cased-v2'.
     """
 
-    def __init__(self, model_name='sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2'):
+    # changing 'sentence-transformers/' to 'model/' as it is stored in '/tmp/model/' within the Docker image.
+    def __init__(self, model_name='model/paraphrase-multilingual-MiniLM-L12-v2'):
         self.model = SentenceTransformer(model_name)
 
     def preprocess_text(self, text):
@@ -110,39 +110,37 @@ class SemanticAnswerGrader:
         total_score = self.calculate_split_score(similarity_matrix) # score is calculated based on the mean of score for EACH sentence in the REFERENCE ANSWER, not affected by the number of lines in the student's answer.
         return total_score
 
-if __name__ == '__main__':
-    
-    # Setup Log
-    default_log_args = {
+# Setup Log
+default_log_args = {
     "level": logging.DEBUG if os.environ.get("DEBUG", False) else logging.INFO,
     "format": "%(asctime)s [%(levelname)s] %(name)s - %(message)s",
     "datefmt": "%d-%b-%y %H:%M",
     "force": True,
-    }
-    logging.basicConfig(**default_log_args)
-    logger = logging.getLogger()
+}
+logging.basicConfig(**default_log_args)
+logger = logging.getLogger()
+
+def lambda_handler(event, context):
+    logger.info(f'Lambda function ARN: {context.invoked_function_arn}')
+    logger.info(f'Received event: {json.dumps(event)}')
+
+    # get request
+    json_body = json.loads(event['body'])
+    reference_answer = json_body.get("reference_answer")
+    student_answer = json_body.get("student_answer")
+
+    try:
+        grader = SemanticAnswerGrader()
+        score = grader.grade_answer(reference_answer, student_answer)
+
+        logger.info(f'Score: {float(score)}')
+
+        return {
+            'statusCode': 200,
+            'body': json.dumps({
+                'score': float(score)
+            })
+        }
     
-    def lambda_handler(event, context):
-        logger.info(f'Lambda function ARN: {context.invoked_function_arn}')
-        logger.info(f'Received event: {json.dumps(event)}')
-
-        # get request
-        json_body = json.loads(event['body'])
-        reference_answer = json_body.get("reference_answer")
-        student_answer = json_body.get("student_answer")
-
-        try:
-            grader = SemanticAnswerGrader()
-            score = grader.grade_answer(reference_answer, student_answer)
-
-            logger.info(f'Score: {float(score)}')
-
-            return {
-                'statusCode': 200,
-                'body': json.dumps({
-                    'score': float(score)
-                })
-            }
-        
-        except Exception:
-            logger.exception("MAIN FUNCTION FAILED!")
+    except Exception:
+        logger.exception("MAIN FUNCTION FAILED!")

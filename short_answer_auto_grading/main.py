@@ -27,7 +27,8 @@ class SemanticAnswerGrader:
             Defaults to 'sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2' used to be 'sentence-transformers/distiluse-base-multilingual-cased-v2'.
     """
 
-    def __init__(self, model_name='sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2'):
+    # changing 'sentence-transformers/' to 'model/' as it is stored in '/tmp/model/' within the Docker image.
+    def __init__(self, model_name='model/paraphrase-multilingual-MiniLM-L12-v2'):
         self.model = SentenceTransformer(model_name)
 
     def preprocess_text(self, text):
